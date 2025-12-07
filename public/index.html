@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Streamer</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f4f4; }
+        h1 { text-align: center; }
+        #video-container {
+            width: 80%;
+            max-width: 800px;
+            margin: 20px auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        video {
+            width: 100%;
+            background-color: #000;
+        }
+        #video-list {
+            list-style: none;
+            padding: 0;
+            width: 80%;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+        #video-list li {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            margin-bottom: -1px; /* Overlap borders */
+            padding: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #video-list li:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Available Videos</h1>
+    <div id="video-container">
+        <video id="video-player" controls autoplay>
+            Your browser does not support the video tag.
+        </video>
+    </div>
+    <ul id="video-list">
+        <!-- Video list will be populated by JavaScript -->
+    </ul>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoPlayer = document.getElementById('video-player');
+            const videoList = document.getElementById('video-list');
+
+            fetch('/api/videos')
+                .then(response => response.json())
+                .then(videos => {
+                    if (videos.length === 0) {
+                        const li = document.createElement('li');
+                        li.textContent = 'No videos found in the specified directory.';
+                        videoList.appendChild(li);
+                        return;
+                    }
+
+                    videos.forEach(video => {
+                        const li = document.createElement('li');
+                        li.textContent = video;
+                        li.onclick = () => {
+                            videoPlayer.src = `/stream/${video}`;
+                            videoPlayer.play();
+                        };
+                        videoList.appendChild(li);
+                    });
+
+                    // Play the first video by default
+                    if (videos.length > 0) {
+                        videoPlayer.src = `/stream/${videos[0]}`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching video list:', error);
+                    const li = document.createElement('li');
+                    li.textContent = 'Error loading video list.';
+                    videoList.appendChild(li);
+                });
+        });
+    </script>
+</body>
+</html>
